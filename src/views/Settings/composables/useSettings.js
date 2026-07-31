@@ -14,7 +14,7 @@ const FORM_FIELDS = [
     'receipt_address', 'receipt_phone', 'receipt_promo_text',
     'show_store_logo', 'show_worker_name', 'low_stock_enabled',
     'low_stock_threshold', 'shift_enabled', 'shifts_per_day',
-    'require_cash_count', 'cash_discrepancy_threshold', 'telegram_enabled', 'telegram_chat_id',
+    'require_cash_count', 'cash_discrepancy_threshold', 'telegram_enabled',
     'tax_enabled', 'tax_percent', 'ofd_enabled', 'ofd_token',
     'ofd_device_id', 'tin', 'ofd_provider',
     'show_name_on_barcode', 'show_price_on_barcode', 'show_tur_on_barcode', 'auto_pdf_on_smena_close'
@@ -28,7 +28,7 @@ export const TAB_FIELDS = {
     currency: ['default_currency', 'show_usd_price', 'show_rub_price', 'show_eur_price', 'show_cny_price'],
     receipt: ['receipt_header', 'receipt_footer', 'receipt_address', 'receipt_phone', 'receipt_promo_text', 'show_store_logo', 'show_worker_name', 'show_name_on_barcode', 'show_price_on_barcode', 'show_tur_on_barcode'],
     tax: ['tax_enabled', 'tax_percent', 'ofd_enabled', 'ofd_token', 'ofd_device_id', 'tin', 'ofd_provider'],
-    telegram: ['telegram_enabled', 'telegram_chat_id']
+    telegram: ['telegram_enabled']
 }
 
 // Tab config — tKey used in index.vue via $t()
@@ -138,12 +138,6 @@ export function useSettings() {
             return
         }
 
-        // Validation: Telegram Chat ID
-        if (form.telegram_enabled && (!form.telegram_chat_id || !form.telegram_chat_id.trim())) {
-            toast.add({ severity: 'warn', summary: t('common.validation_error'), detail: t('settings.telegram.chat_id_label') + ' requried', life: 5000 })
-            return
-        }
-
         // Validation: TIN (STIR)
         if (form.tax_enabled && form.tin && !/^\d{9}$/.test(form.tin)) {
            toast.add({ severity: 'warn', summary: t('common.validation_error'), detail: t('settings.tax.tin_desc'), life: 5000 })
@@ -162,7 +156,7 @@ export function useSettings() {
                     if (f === 'ofd_token' && !val) return
                     
                     // Handle nullables
-                    if ((f === 'tax_percent' || f === 'telegram_chat_id') && val === '') {
+                    if (f === 'tax_percent' && val === '') {
                         dataToSave[f] = null
                     } else {
                         dataToSave[f] = val
