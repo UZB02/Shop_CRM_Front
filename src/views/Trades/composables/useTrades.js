@@ -3,6 +3,8 @@ import { salesAPI, tradesAPI } from '@/services/api'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
 import api from '@/services/axios'
+import { toLocalDate } from '@/utils/date'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 export function useTrades() {
   const toast = useToast()
@@ -183,7 +185,7 @@ export function useTrades() {
       link.href = url
 
       const ext = format === 'excel' ? 'xlsx' : 'pdf'
-      const timestamp = new Date().toISOString().slice(0, 10)
+      const timestamp = toLocalDate()
       link.setAttribute('download', `savdolar_hisoboti_${timestamp}.${ext}`)
 
       document.body.appendChild(link)
@@ -199,20 +201,7 @@ export function useTrades() {
       })
     } catch (error) {
       console.error('Error exporting sales:', error)
-      let customMsg = "Faylni yuklab olishda xatolik yuz berdi"
-      
-      if (error.response && error.response.data instanceof Blob) {
-        try {
-          const text = await error.response.data.text()
-          const errData = JSON.parse(text)
-          if (errData.detail) customMsg = errData.detail
-          else if (errData.message) customMsg = errData.message
-        } catch (e) {
-          // ignore parsing error
-        }
-      } else if (error.response?.data?.detail) {
-        customMsg = error.response.data.detail
-      }
+      const customMsg = await getBlobErrorMessage(error, "Faylni yuklab olishda xatolik yuz berdi")
 
       toast.add({
         severity: 'error',

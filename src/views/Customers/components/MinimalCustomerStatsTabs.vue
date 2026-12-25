@@ -15,7 +15,9 @@
                   ? 'bg-sky-500 text-white shadow-lg shadow-sky-500/20'
                   : tab.id === 'reminder_overdue'
                     ? 'bg-red-600 text-white shadow-lg shadow-red-600/20'
-                    : 'bg-rose-500 text-white shadow-lg shadow-rose-500/20')
+                    : tab.id === 'archive'
+                      ? 'bg-slate-600 text-white shadow-lg shadow-slate-600/20'
+                      : 'bg-rose-500 text-white shadow-lg shadow-rose-500/20')
           : (tab.id === 'reminder_overdue'
               ? 'text-red-500 dark:text-red-400 bg-red-50/50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 font-black'
               : tab.id === 'reminder_today'
@@ -36,7 +38,7 @@
     <div class="flex flex-col xl:flex-row items-stretch xl:items-center">
       
       <!-- Filters and Actions Row -->
-      <div v-if="activeTab === 'debtors' || settingsStore.hasPlanExport" 
+      <div v-if="activeTab === 'debtors' || (settingsStore.hasPlanExport && activeTab !== 'archive')" 
            class="flex items-center gap-2 px-3 py-2 xl:py-1 border-t xl:border-t-0 xl:border-l border-slate-100 dark:border-slate-800"
            :class="activeTab === 'debtors' ? 'justify-between' : 'justify-end'">
         
@@ -53,7 +55,7 @@
         </div>
 
         <!-- Export Actions -->
-        <div v-if="settingsStore.hasPlanExport" class="flex items-center gap-1.5 shrink-0">
+        <div v-if="settingsStore.hasPlanExport && activeTab !== 'archive'" class="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             @click.stop.prevent="$emit('export', 'excel')"

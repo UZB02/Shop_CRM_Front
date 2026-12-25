@@ -213,6 +213,7 @@ import { useI18n } from 'vue-i18n'
 import ProductBarcodeModal from '../ProductBarcodeModal.vue'
 import { useSettingsStore } from '@/store/settings'
 import { useBarcodePrint } from '@/composables/useBarcodePrint'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 const props = defineProps({
   product: { type: Object, required: true }
@@ -267,7 +268,7 @@ const showBarcode = async (tur) => {
     selectedTurForBarcode.value.barcode_image_url = URL.createObjectURL(res.data)
   } catch (e) {
     barcodeError.value = true
-    toast.add({ severity: 'error', summary: 'Xatolik', detail: 'Shtrix-kod yuklanmadi', life: 3000 })
+    toast.add({ severity: 'error', summary: 'Xatolik', detail: await getBlobErrorMessage(e, 'Shtrix-kod yuklanmadi'), life: 3000 })
   } finally {
     barcodeLoading.value = false
   }

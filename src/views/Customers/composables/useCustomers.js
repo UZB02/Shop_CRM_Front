@@ -4,6 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { useToast } from 'primevue/usetoast'
 import { useConfirmStore } from '@/store/confirm'
 import { customersAPI, customerGroupsAPI, reportsAPI } from '@/services/api'
+import { toLocalDate } from '@/utils/date'
+import { getBlobErrorMessage } from '@/utils/blobError'
+import { getErrorMessage } from '@/services/axios'
 
 export function useCustomers() {
   const router = useRouter()
@@ -26,7 +29,8 @@ export function useCustomers() {
     no_debt: { count: 0, results: [], current_page: 1 },
     reminder_today: { count: 0, results: [], current_page: 1 },
     reminder_upcoming: { count: 0, results: [], current_page: 1 },
-    reminder_overdue: { count: 0, results: [], current_page: 1 }
+    reminder_overdue: { count: 0, results: [], current_page: 1 },
+    archive: { count: 0, results: [], current_page: 1 }
   })
 
   const page = ref(1)
@@ -51,7 +55,8 @@ export function useCustomers() {
     { id: 'debtors', label: t('customers.tab_debtors') || 'Qarzdorlar', icon: 'pi pi-exclamation-circle', count: groupedData.value.debtors.count },
     { id: 'reminder_today', label: t('customers.tab_reminder_today') || 'Bugun', icon: 'pi pi-phone', count: reminderCounts.value.today },
     { id: 'reminder_upcoming', label: t('customers.tab_reminder_upcoming') || 'Yaqinlashayotgan', icon: 'pi pi-calendar-plus', count: reminderCounts.value.upcoming },
-    { id: 'reminder_overdue', label: t('customers.tab_reminder_overdue') || 'Muddati o\'tgan', icon: 'pi pi-calendar-times', count: reminderCounts.value.overdue }
+    { id: 'reminder_overdue', label: t('customers.tab_reminder_overdue') || 'Muddati o\'tgan', icon: 'pi pi-calendar-times', count: reminderCounts.value.overdue },
+    { id: 'archive', label: t('customers.tab_archive'), icon: 'pi pi-inbox', count: groupedData.value.archive.count }
   ])
 
   const activeCustomers = computed(() => groupedData.value[activeTab.value]?.results || [])
@@ -100,11 +105,41 @@ export function useCustomers() {
     }
   }
 
+  const loadArchiveCount = async () => {
+    try {
+      const res = await customersAPI.getAll({ limit: 1, status: 'inactive' })
+      groupedData.value.archive = { ...groupedData.value.archive, count: res.data.count || 0 }
+    } catch (error) {
+      console.error('Error loading archive count:', error)
+    }
+  }
+
+  const restoreCustomer = async (data) => {
+    try {
+      await customersAPI.update(data.id, { status: 'active' })
+      toast.add({ severity: 'success', summary: t('common.success'), detail: t('customers.messages.restored'), life: 5000 })
+      loadCustomers()
+    } catch (error) {
+      toast.add({ severity: 'error', summary: t('common.error'), detail: getErrorMessage(error, t('customers.messages.save_error')), life: 5000 })
+    }
+  }
+
   const loadCustomers = async () => {
     loading.value = true
     try {
       const isReminderTab = activeTab.value.startsWith('reminder_')
-      if (isReminderTab) {
+      if (activeTab.value === 'archive') {
+        const response = await customersAPI.getAll({
+          page: page.value,
+          limit: pageSize.value,
+          search: searchQuery.value || undefined,
+          status: 'inactive'
+        })
+        groupedData.value.archive = {
+          count: response.data.count || 0,
+          results: response.data.results || []
+        }
+      } else if (isReminderTab) {
         const reminderType = activeTab.value.replace('reminder_', '')
         const params = {
           page: page.value,
@@ -132,6 +167,7 @@ export function useCustomers() {
         }
       }
       await loadReminderCounts()
+      if (activeTab.value !== 'archive') await loadArchiveCount()
     } catch (error) {
       console.error('Error loading customers:', error)
       toast.add({ severity: 'error', summary: t('common.error'), detail: t('customers.messages.load_error'), life: 5000 })
@@ -222,7 +258,11 @@ export function useCustomers() {
       loadCustomers()
     } catch (error) {
       console.error('Error saving customer:', error)
-      toast.add({ severity: 'error', summary: t('common.error'), detail: t('customers.messages.save_error'), life: 5000 })
+      let detail = getErrorMessage(error, t('customers.messages.save_error'))
+      if (!customer.value.id && error.response?.data?.phone) {
+        detail = `${detail} ${t('customers.messages.phone_archive_hint')}`
+      }
+      toast.add({ severity: 'error', summary: t('common.error'), detail, life: 7000 })
     } finally {
       saving.value = false
     }
@@ -271,12 +311,12 @@ export function useCustomers() {
       if (activeTab.value === 'debtors') {
         if (minDebt.value) params.min_debt = minDebt.value
         apiCall = reportsAPI.exportDebtorReport(params)
-        fileName = `qarzdorlar_${new Date().toISOString().split('T')[0]}.${format === 'excel' ? 'xlsx' : 'pdf'}`
+        fileName = `qarzdorlar_${toLocalDate()}.${format === 'excel' ? 'xlsx' : 'pdf'}`
       } else {
         // activeTab === 'no_debt' (Mijozlar)
         // Additional filters like group or status can be added here if needed
         apiCall = reportsAPI.exportCustomers(params)
-        fileName = `mijozlar_${new Date().toISOString().split('T')[0]}.${format === 'excel' ? 'xlsx' : 'pdf'}`
+        fileName = `mijozlar_${toLocalDate()}.${format === 'excel' ? 'xlsx' : 'pdf'}`
       }
       
       toast.add({ severity: 'info', summary: t('common.processing'), detail: t('reports.export_started'), life: 2000 })
@@ -294,9 +334,9 @@ export function useCustomers() {
       toast.add({ severity: 'success', summary: t('common.success'), detail: t('reports.export_success'), life: 3000 })
     } catch (error) {
       console.error('Export error:', error)
-      const detail = error.response?.status === 403
+      const detail = await getBlobErrorMessage(error, error.response?.status === 403
         ? t('reports.errors.subscription_required')
-        : t('reports.errors.export_failed')
+        : t('reports.errors.export_failed'))
       toast.add({ severity: 'error', summary: t('common.error'), detail, life: 4000 })
     }
   }
@@ -330,6 +370,7 @@ export function useCustomers() {
     viewHistory,
     saveCustomer,
     confirmDelete,
+    restoreCustomer,
     hideDialog,
     formatCurrency,
     exportData

@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { useAppConfirm as useConfirm } from '@/composables/useAppConfirm'
 import { categoriesAPI, warehousesAPI } from '@/services/api'
+import { getErrorMessage } from '@/services/axios'
 
 export function useCategories(loadProductsCallback) {
     const toast = useToast()
@@ -102,7 +103,7 @@ export function useCategories(loadProductsCallback) {
                     toast.add({ severity: 'success', summary: 'Muvaffaqiyatli', detail: 'Kategoriya o\'chirildi', life: 5000 })
                     loadData()
                 } catch (error) {
-                    toast.add({ severity: 'error', summary: 'Xatolik', detail: 'O\'chirishda xatolik yuz berdi', life: 5000 })
+                    toast.add({ severity: 'error', summary: 'Xatolik', detail: getErrorMessage(error, 'O\'chirishda xatolik yuz berdi'), life: 5000 })
                 }
             }
         })

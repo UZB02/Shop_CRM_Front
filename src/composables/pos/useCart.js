@@ -3,6 +3,7 @@ import { salesAPI, customersAPI, customerGroupsAPI } from '@/services/api'
 import { getErrorMessage } from '@/services/axios'
 import { useToast } from 'primevue/usetoast'
 import { useSettingsStore } from '@/store/settings'
+import { round2 } from '@/utils/money'
 
 export function useCart() {
     const toast = useToast()
@@ -242,10 +243,10 @@ export function useCart() {
 
         cart.value.forEach(item => {
             const price = item.sale_price || item.price || 0
-            const itemTotal = price * item.qty
-            const discount = (itemTotal * (item.item_discount_pct || 0)) / 100
-            subtotal += itemTotal
-            itemsDiscountTotal += discount
+            const itemTotal = round2(price * item.qty)
+            const discount = round2((itemTotal * (item.item_discount_pct || 0)) / 100)
+            subtotal = round2(subtotal + itemTotal)
+            itemsDiscountTotal = round2(itemsDiscountTotal + discount)
             
             const itemCurr = item.currency_code || item.currency
             if (itemCurr) {
@@ -257,8 +258,8 @@ export function useCart() {
             }
         })
 
-        const totalAfterItemsDiscount = subtotal - itemsDiscountTotal
-        const finalTotal = Math.max(0, totalAfterItemsDiscount - (discountAmount.value || 0))
+        const totalAfterItemsDiscount = round2(subtotal - itemsDiscountTotal)
+        const finalTotal = Math.max(0, round2(totalAfterItemsDiscount - round2(discountAmount.value)))
 
         return {
             subtotal,

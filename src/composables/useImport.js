@@ -105,7 +105,7 @@ export function useImport() {
             let detail
 
             if (status === 403) {
-                detail = t('reports.import_permission_denied')
+                detail = error.response?.data?.detail || t('reports.import_permission_denied')
             } else if (status === 400) {
                 const msg = error.response?.data?.detail
                     || error.response?.data?.file?.[0]

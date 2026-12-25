@@ -2,6 +2,7 @@ import { ref, reactive, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { reportsAPI } from '@/services/api'
 import { useToast } from 'primevue/usetoast'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 // Barcha 4 hisobot uchun tab identifikatorlari
 export const REPORT_TABS = [
@@ -238,7 +239,7 @@ export function useProductReports() {
             toast.add({
                 severity: 'error',
                 summary:  'Xatolik',
-                detail:   "Excel yuklab olishda xatolik yuz berdi",
+                detail:   await getBlobErrorMessage(err, "Excel yuklab olishda xatolik yuz berdi"),
                 life:     4000
             })
         } finally {

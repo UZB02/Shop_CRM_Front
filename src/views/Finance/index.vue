@@ -161,6 +161,7 @@ import ProfitLossReport from './components/reports/ProfitLossReport.vue'
 import FinanceExpensesReport from './components/reports/FinanceExpensesReport.vue'
 import DebtorReport from './components/reports/DebtorReport.vue'
 import FinancialSummaryReport from './components/reports/FinancialSummaryReport.vue'
+import { toLocalDate } from '@/utils/date'
 
 const confirm = useConfirm()
 
@@ -194,14 +195,14 @@ const submitted = ref(false)
 
 const expense = ref({
   category: null, branch: null, amount: null,
-  date: new Date().toISOString().split('T')[0],
+  date: toLocalDate(),
   description: '', receipt_image: null
 })
 
 const openNew = () => {
   expense.value = {
     category: null, branch: null, amount: null,
-    date: new Date().toISOString().split('T')[0],
+    date: toLocalDate(),
     description: '', receipt_image: null
   }
   submitted.value = false

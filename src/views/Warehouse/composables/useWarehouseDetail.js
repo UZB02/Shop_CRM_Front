@@ -4,6 +4,8 @@ import { warehousesAPI, reportsAPI, movementsAPI } from '@/services/api'
 import { useSettingsStore } from '@/store/settings'
 import { useToast } from 'primevue/usetoast'
 import i18n from '@/i18n'
+import { toLocalDate } from '@/utils/date'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 export function useWarehouseDetail() {
   const route = useRoute()
@@ -244,7 +246,7 @@ export function useWarehouseDetail() {
       const url = window.URL.createObjectURL(new Blob([res.data]))
       const link = document.createElement('a')
       link.href = url
-      link.setAttribute('download', `qoldiqlar_${warehouse.value.name}_${new Date().toISOString().split('T')[0]}.xlsx`)
+      link.setAttribute('download', `qoldiqlar_${warehouse.value.name}_${toLocalDate()}.xlsx`)
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -253,7 +255,7 @@ export function useWarehouseDetail() {
       toast.add({ severity: 'success', summary: t('common.success'), detail: t('reports.export_success'), life: 3000 })
     } catch (error) {
       console.error('Export stocks error:', error)
-      toast.add({ severity: 'error', summary: t('common.error'), detail: t('reports.errors.export_failed'), life: 4000 })
+      toast.add({ severity: 'error', summary: t('common.error'), detail: await getBlobErrorMessage(error, t('reports.errors.export_failed')), life: 4000 })
     }
   }
 

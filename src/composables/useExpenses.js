@@ -4,6 +4,7 @@ import api from '@/services/api'
 import { useToast } from 'primevue/usetoast'
 import i18n from '@/i18n'
 import { useAuthStore } from '@/store/auth'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 // Shared state to ensure consistency across components
 const expenses = ref([])
@@ -284,9 +285,9 @@ export default function useExpenses() {
         } catch (error) {
             console.error('Export error:', error)
             const status = error.response?.status
-            const detail = status === 403
+            const detail = await getBlobErrorMessage(error, status === 403
                 ? t('reports.errors.subscription_required')
-                : t('reports.errors.export_failed')
+                : t('reports.errors.export_failed'))
             toast.add({ severity: 'error', summary: t('common.error'), detail, life: 4000 })
         }
     }
@@ -335,9 +336,9 @@ export default function useExpenses() {
         } catch (error) {
             console.error('Wastage Export error:', error)
             const status = error.response?.status
-            const detail = status === 403
+            const detail = await getBlobErrorMessage(error, status === 403
                 ? t('reports.errors.subscription_required')
-                : t('reports.errors.export_failed')
+                : t('reports.errors.export_failed'))
             toast.add({ severity: 'error', summary: t('common.error'), detail, life: 4000 })
         }
     }

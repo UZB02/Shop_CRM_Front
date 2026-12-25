@@ -2,14 +2,16 @@ import { ref, reactive } from 'vue'
 import { financeReportsAPI, reportsAPI } from '@/services/api'
 import { useToast } from 'primevue/usetoast'
 import i18n from '@/i18n'
+import { toLocalDate } from '@/utils/date'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 // Default filters based on logic
 export const getInitialFilters = () => {
     const today = new Date()
     const firstDay = new Date(today.getFullYear(), today.getMonth(), 1)
     return {
-        date_from: firstDay.toISOString().split('T')[0],
-        date_to: today.toISOString().split('T')[0],
+        date_from: toLocalDate(firstDay),
+        date_to: toLocalDate(today),
         branch: null,
         category: null,
         search: '',
@@ -192,7 +194,7 @@ export default function useFinanceReports() {
             const url = window.URL.createObjectURL(new Blob([res.data]))
             const link = document.createElement('a')
             link.href = url
-            link.setAttribute('download', `qarzdorlar_${new Date().toISOString().split('T')[0]}.${format === 'excel' ? 'xlsx' : 'pdf'}`)
+            link.setAttribute('download', `qarzdorlar_${toLocalDate()}.${format === 'excel' ? 'xlsx' : 'pdf'}`)
             document.body.appendChild(link)
             link.click()
             link.remove()
@@ -201,9 +203,9 @@ export default function useFinanceReports() {
             toast.add({ severity: 'success', summary: t('common.success'), detail: t('reports.export_success'), life: 3000 })
         } catch (error) {
             console.error('Debtor Export error:', error)
-            const detail = error.response?.status === 403
+            const detail = await getBlobErrorMessage(error, error.response?.status === 403
                 ? t('reports.errors.subscription_required')
-                : t('reports.errors.export_failed')
+                : t('reports.errors.export_failed'))
             toast.add({ severity: 'error', summary: t('common.error'), detail, life: 4000 })
         }
     }
@@ -221,7 +223,7 @@ export default function useFinanceReports() {
             const url  = window.URL.createObjectURL(new Blob([res.data]))
             const link = document.createElement('a')
             link.href  = url
-            const today = new Date().toISOString().split('T')[0]
+            const today = toLocalDate()
             link.setAttribute('download', `daromad_zarar_${today}.${format === 'excel' ? 'xlsx' : 'pdf'}`)
             document.body.appendChild(link)
             link.click()
@@ -231,9 +233,9 @@ export default function useFinanceReports() {
             toast.add({ severity: 'success', summary: t('common.success'), detail: t('reports.export_success'), life: 3000 })
         } catch (error) {
             console.error('P&L Export error:', error)
-            const detail = error.response?.status === 403
+            const detail = await getBlobErrorMessage(error, error.response?.status === 403
                 ? t('reports.errors.subscription_required')
-                : t('reports.errors.export_failed')
+                : t('reports.errors.export_failed'))
             toast.add({ severity: 'error', summary: t('common.error'), detail, life: 4000 })
         }
     }

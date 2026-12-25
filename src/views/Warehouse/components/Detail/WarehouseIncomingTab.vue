@@ -128,7 +128,7 @@
                     <i class="pi pi-times text-sm"></i>
                   </span>
                   <button 
-                    v-else 
+                    v-else-if="canVoid(item)" 
                     @click="$emit('void', item)" 
                     class="w-8 h-8 rounded-xl bg-slate-50 dark:bg-slate-800/40 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 dark:hover:bg-rose-500/20 border border-slate-100 dark:border-slate-800/60 active:scale-90 transition-all flex items-center justify-center" 
                     :title="$t('warehouse.detail.void_btn')"
@@ -167,6 +167,10 @@
 <script setup>
 import TablePagination from '@/components/TablePagination.vue'
 import TurBadge from '@/components/common/TurBadge.vue'
+
+// Bu manbalardan kelgan kirimni backend bekor qilmaydi
+const canVoid = (item) =>
+  !['return', 'audit', 'sale', 'transfer'].includes(item.source) && !item.transfer && !item.transfer_id
 
 defineProps({
   history: { type: Array, required: true },

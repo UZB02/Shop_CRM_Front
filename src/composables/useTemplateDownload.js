@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
 import { reportsAPI } from '@/services/api'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 const TEMPLATE_CONFIG = {
     products: {
@@ -69,9 +70,9 @@ export function useTemplateDownload() {
             })
         } catch (error) {
             console.error(`[useTemplateDownload] Shablon yuklab bo'lmadi (${type}):`, error)
-            const detail = error.response?.status === 403
+            const detail = await getBlobErrorMessage(error, error.response?.status === 403
                 ? t('reports.errors.subscription_required')
-                : t('reports.template_error')
+                : t('reports.template_error'))
             toast.add({
                 severity: 'error',
                 summary: t('common.error'),

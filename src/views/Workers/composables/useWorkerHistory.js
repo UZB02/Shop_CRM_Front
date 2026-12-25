@@ -1,5 +1,6 @@
 import { ref, watch } from 'vue'
 import { workersAPI } from '@/services/api'
+import { toLocalDate } from '@/utils/date'
 
 export function useWorkerHistory(workerId) {
   const activities = ref([])
@@ -40,10 +41,10 @@ export function useWorkerHistory(workerId) {
       if (historyFilters.value.action) params.action = historyFilters.value.action
       if (historyFilters.value.model) params.model = historyFilters.value.model
       if (historyFilters.value.date_from) {
-        params.date_from = historyFilters.value.date_from.toISOString().split('T')[0]
+        params.date_from = toLocalDate(historyFilters.value.date_from)
       }
       if (historyFilters.value.date_to) {
-        params.date_to = historyFilters.value.date_to.toISOString().split('T')[0]
+        params.date_to = toLocalDate(historyFilters.value.date_to)
       }
 
       const response = await workersAPI.getActivities(workerId.value, params)

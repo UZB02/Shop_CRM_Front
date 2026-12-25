@@ -2,6 +2,8 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { shiftsAPI, branchesAPI, reportsAPI } from '@/services/api'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
+import { toLocalDate } from '@/utils/date'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 export function useSmenasTab() {
   const { t } = useI18n()
@@ -37,10 +39,10 @@ export function useSmenasTab() {
       }
       
       if (filters.value.date_from) {
-        params.date_from = filters.value.date_from.toISOString().split('T')[0]
+        params.date_from = toLocalDate(filters.value.date_from)
       }
       if (filters.value.date_to) {
-        params.date_to = filters.value.date_to.toISOString().split('T')[0]
+        params.date_to = toLocalDate(filters.value.date_to)
       }
       if (filters.value.branch_id) {
         params.branch = filters.value.branch_id
@@ -87,7 +89,7 @@ export function useSmenasTab() {
       toast.add({ severity: 'success', summary: t('common.success'), detail: t('reports.export_success'), life: 3000 })
     } catch (error) {
       console.error('Shifts Export error:', error)
-      toast.add({ severity: 'error', summary: t('common.error'), detail: t('reports.errors.export_failed'), life: 4000 })
+      toast.add({ severity: 'error', summary: t('common.error'), detail: await getBlobErrorMessage(error, t('reports.errors.export_failed')), life: 4000 })
     }
   }
 

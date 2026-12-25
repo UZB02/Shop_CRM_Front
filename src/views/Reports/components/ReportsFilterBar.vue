@@ -112,6 +112,7 @@
 import { computed } from 'vue'
 import DatePicker from 'primevue/datepicker'
 import Select     from 'primevue/select'
+import { toLocalDate } from '@/utils/date'
 
 const props = defineProps({
   modelFilters:  { type: Object,  required: true },
@@ -136,14 +137,14 @@ const emit = defineEmits([
 const localDateFrom = computed({
   get: () => props.modelFilters.date_from ? new Date(props.modelFilters.date_from) : null,
   set: (val) => {
-    emit('update:date_from', val instanceof Date ? val.toISOString().slice(0, 10) : '')
+    emit('update:date_from', val instanceof Date ? toLocalDate(val) : '')
   },
 })
 
 const localDateTo = computed({
   get: () => props.modelFilters.date_to ? new Date(props.modelFilters.date_to) : null,
   set: (val) => {
-    emit('update:date_to', val instanceof Date ? val.toISOString().slice(0, 10) : '')
+    emit('update:date_to', val instanceof Date ? toLocalDate(val) : '')
   },
 })
 

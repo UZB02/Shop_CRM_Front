@@ -159,6 +159,20 @@ const handleNetworkError = (event) => {
   })
 }
 
+let lastMaintenanceToastTime = 0
+const handleMaintenance = (event) => {
+  const now = Date.now()
+  if (now - lastMaintenanceToastTime < 5000) return
+  lastMaintenanceToastTime = now
+
+  toast.add({
+    severity: 'warn',
+    summary: t('common.maintenance_title'),
+    detail: event.detail || t('common.maintenance_message'),
+    life: 8000
+  })
+}
+
 const notificationStore = useNotificationStore()
 let initialSessionNotified = false
 
@@ -237,12 +251,14 @@ watch(() => notificationStore.initialFetchDone, (done) => {
 onMounted(() => {
   window.addEventListener('rate-limit-error', handleRateLimitError)
   window.addEventListener('network-error', handleNetworkError)
+  window.addEventListener('maintenance-mode', handleMaintenance)
   notificationStore.startPolling()
 })
 
 onUnmounted(() => {
   window.removeEventListener('rate-limit-error', handleRateLimitError)
   window.removeEventListener('network-error', handleNetworkError)
+  window.removeEventListener('maintenance-mode', handleMaintenance)
   notificationStore.stopPolling()
 })
 

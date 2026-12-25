@@ -34,6 +34,7 @@
         @page-change="loadCustomers"
         @edit="editCustomer" 
         @delete="confirmDelete"
+        @restore="restoreCustomer"
         @view-history="viewHistory"
       />
     </div>
@@ -91,6 +92,7 @@ const {
   viewHistory,
   saveCustomer,
   confirmDelete,
+  restoreCustomer,
   hideDialog,
   exportData
 } = useCustomers()

@@ -125,8 +125,9 @@ export function useReturnCart(props, emit, close) {
       }))
     }
 
+    // Sotuvga bog'langan qaytarishda mijoz sotuvdan olinadi
     if (props.initialSale?.id) payload.sale = props.initialSale.id
-    if (selectedCustomerId.value) payload.customer = selectedCustomerId.value
+    else if (selectedCustomerId.value) payload.customer = selectedCustomerId.value
 
     try {
       await createReturn(payload)

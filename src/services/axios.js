@@ -16,6 +16,9 @@ export const resetRefreshState = () => {
 let isRefreshing = false
 let refreshQueue = []
 
+// Bu so'rovlarga eski token qo'shilmaydi va 401 da refresh qilinmaydi
+const isPublicAuthUrl = (url = '') => /(^|\/)auth\/(login|register|token\/refresh)\/?$/.test(url)
+
 // Create axios instance
 const api = axios.create({
     baseURL: API_BASE_URL
@@ -28,7 +31,7 @@ api.interceptors.request.use(
         if (!config.silent && typeof window !== 'undefined' && window.startLoader) window.startLoader()
 
         const token = _memToken || localStorage.getItem('access')
-        if (token) {
+        if (token && !isPublicAuthUrl(config.url)) {
             config.headers.Authorization = `Bearer ${token}`
         }
         return config
@@ -67,7 +70,24 @@ api.interceptors.response.use(
         const status = error.response?.status
         const original = error.config
 
-        if (status === 401 && !original._retry) {
+        let data = error.response?.data
+        if (status === 403 && data instanceof Blob) {
+            try { data = JSON.parse(await data.text()) } catch { /* JSON emas */ }
+        }
+
+        // Do'koni yo'q foydalanuvchi: do'kon yaratish sahifasiga
+        if (status === 403 && /Avval do.kon yarating/.test(data?.detail || '')) {
+            const router = (await import('@/router')).default
+            if (!['stores', 'unauthorized', 'login'].includes(router.currentRoute.value.name)) {
+                router.push({ name: 'stores' })
+            }
+        }
+
+        if (status === 503 && data?.maintenance === true) {
+            window.dispatchEvent(new CustomEvent('maintenance-mode', { detail: data.detail }))
+        }
+
+        if (status === 401 && !original._retry && !isPublicAuthUrl(original.url)) {
             original._retry = true
 
             if (isRefreshing) {

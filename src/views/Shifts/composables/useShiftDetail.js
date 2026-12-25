@@ -4,6 +4,7 @@ import { shiftsAPI } from '@/services/api'
 import { useSettingsStore } from '@/store/settings'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 export function useShiftDetail() {
   const route = useRoute()
@@ -93,7 +94,7 @@ export function useShiftDetail() {
       toast.add({ severity: 'success', summary: t('common.success'), detail: t('reports.export_success'), life: 3000 })
     } catch (error) {
       console.error('Export error:', error)
-      toast.add({ severity: 'error', summary: t('common.error'), detail: t('reports.errors.export_failed'), life: 4000 })
+      toast.add({ severity: 'error', summary: t('common.error'), detail: await getBlobErrorMessage(error, t('reports.errors.export_failed')), life: 4000 })
     }
   }
 

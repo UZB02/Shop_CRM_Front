@@ -117,6 +117,20 @@
               </div>
             </div>
 
+            <!-- Filial: naqd to'lov shu filial kassasiga tushadi -->
+            <div v-if="canChooseBranch && branches.length" class="space-y-3">
+              <label class="text-[12px] font-black text-slate-400 tracking-widest ml-1 opacity-70">
+                {{ $t('customers.details.payment_branch') }}
+              </label>
+              <select
+                v-model="payment.branch"
+                class="w-full rounded-[1.3rem] bg-slate-50/80 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 px-5 py-4 text-[14px] font-bold text-slate-800 dark:text-white outline-none focus:border-emerald-500"
+              >
+                <option :value="null">{{ $t('common.not_specified') }}</option>
+                <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}</option>
+              </select>
+            </div>
+
           </div>
         </div>
 
@@ -146,9 +160,11 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import InputNumber from 'primevue/inputnumber'
-import { customersAPI } from '@/services/api'
+import { customersAPI, branchesAPI } from '@/services/api'
+import { getErrorMessage } from '@/services/axios'
+import { useAuthStore } from '@/store/auth'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
 
@@ -165,8 +181,34 @@ const saving = ref(false)
 
 const payment = reactive({
   amount: null,
-  payment_method: 'cash'
+  payment_method: 'cash',
+  branch: null
 })
+
+const authStore = useAuthStore()
+const branches = ref([])
+
+const ownBranchId = computed(() => {
+  const u = authStore.user
+  const branch = u?.branch_id || u?.worker?.branch_id || u?.worker?.branch || u?.branch
+  return (typeof branch === 'object' ? branch?.id : branch) || null
+})
+
+// Sotuvchi o'z filialidan to'laydi, egasi (yoki filialsiz xodim) tanlaydi
+const canChooseBranch = computed(() => authStore.isOwner || !ownBranchId.value)
+
+watch(() => props.visible, async (visible) => {
+  if (!visible) return
+  payment.branch = ownBranchId.value
+  if (!canChooseBranch.value) return
+  try {
+    const res = await branchesAPI.getAll()
+    branches.value = res.data?.results ?? (Array.isArray(res.data) ? res.data : [])
+    if (!payment.branch && branches.value.length === 1) payment.branch = branches.value[0].id
+  } catch (error) {
+    console.error('Error loading branches:', error)
+  }
+}, { immediate: true })
 
 const formatCurrency = (val) => new Intl.NumberFormat('uz-UZ', { style: 'currency', currency: 'UZS', maximumFractionDigits: 0 }).format(val || 0)
 
@@ -177,7 +219,8 @@ const submitPayment = async () => {
   try {
     await customersAPI.payDebt(props.customerId, {
       amount: payment.amount,
-      payment_method: payment.payment_method
+      payment_method: payment.payment_method,
+      ...(payment.branch && { branch: payment.branch })
     })
     
     toast.add({ severity: 'success', summary: t('common.success'), detail: t('common.added'), life: 5000 })
@@ -185,7 +228,7 @@ const submitPayment = async () => {
     emit('update:visible', false)
     payment.amount = null
   } catch (error) {
-    toast.add({ severity: 'error', summary: t('common.error'), detail: error.response?.data?.error || t('common.error_message'), life: 5000 })
+    toast.add({ severity: 'error', summary: t('common.error'), detail: error.response?.data?.error || getErrorMessage(error, t('common.error_message')), life: 5000 })
   } finally {
     saving.value = false
   }

@@ -180,6 +180,7 @@ import ShiftModal        from './components/ShiftModal.vue'
 import PrinterStatusBar  from './components/PrinterStatusBar.vue'
 import MobileCartDrawer  from './components/MobileCartDrawer.vue'
 import TurSelectModal    from './components/TurSelectModal.vue'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 // ─────────────────────────────────────────────────────────────────────────────
 const authStore     = useAuthStore()
@@ -349,8 +350,8 @@ const onDownloadShift = async (shiftId) => {
     link.click()
     link.remove()
     window.URL.revokeObjectURL(url)
-  } catch {
-    toast.add({ severity: 'error', summary: t('common.error'), detail: t('pos.report_download_error'), life: 3000 })
+  } catch (error) {
+    toast.add({ severity: 'error', summary: t('common.error'), detail: await getBlobErrorMessage(error, t('pos.report_download_error')), life: 3000 })
   }
 }
 

@@ -56,6 +56,7 @@
                 <i class="pi pi-pencil text-[12px]"></i>
               </button>
               <button
+                v-if="authStore.isOwnerOrManager"
                 @click="$emit('delete', w)"
                 class="w-8 h-8 rounded-lg flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-sm"
               >
@@ -70,6 +71,9 @@
 </template>
 
 <script setup>
+import { useAuthStore } from '@/store/auth'
+
+const authStore = useAuthStore()
 defineProps({
   warehouses: Array
 })

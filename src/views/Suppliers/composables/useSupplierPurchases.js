@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { suppliersAPI } from '@/services/api'
+import { toLocalDate } from '@/utils/date'
 
 export function useSupplierPurchases(supplierId) {
   const records = ref([])
@@ -27,19 +28,13 @@ export function useSupplierPurchases(supplierId) {
 
       if (f.dates && f.dates.length === 2) {
         if (f.dates[0]) {
-          const d1 = new Date(f.dates[0])
-          d1.setMinutes(d1.getMinutes() - d1.getTimezoneOffset())
-          params.date_from = d1.toISOString().split('T')[0]
+          params.date_from = toLocalDate(f.dates[0])
         }
         if (f.dates[1]) {
-          const d2 = new Date(f.dates[1])
-          d2.setMinutes(d2.getMinutes() - d2.getTimezoneOffset())
-          params.date_to = d2.toISOString().split('T')[0]
+          params.date_to = toLocalDate(f.dates[1])
         }
       } else if (f.dates && !Array.isArray(f.dates)) {
-          const d1 = new Date(f.dates)
-          d1.setMinutes(d1.getMinutes() - d1.getTimezoneOffset())
-          params.date_from = d1.toISOString().split('T')[0]
+          params.date_from = toLocalDate(f.dates)
       }
 
       const res = await suppliersAPI.getPurchases(supplierId, params)

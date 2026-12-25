@@ -1,6 +1,7 @@
 import { ref, reactive, toRef } from 'vue'
 import { workersAPI } from '@/services/api'
 import { useToast } from 'primevue/usetoast'
+import { getPasswordError } from '@/utils/password'
 
 /**
  * Composable for user profile view/edit logic.
@@ -64,6 +65,12 @@ export function useUserProfile(userRef, onUpdated) {
     }
     if (editForm.new_password && !editForm.current_password) {
       toast.add({ severity: 'warn', summary: 'Диққат', detail: 'Жорий паролни киритинг', life: 3000 })
+      return
+    }
+
+    const passwordError = editForm.new_password ? getPasswordError(editForm.new_password) : null
+    if (passwordError) {
+      toast.add({ severity: 'error', summary: 'Хатолик', detail: passwordError, life: 4000 })
       return
     }
 

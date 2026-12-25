@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { authAPI, workersAPI, setApiToken, clearApiToken, resetRefreshState } from '../services/api'
+import { getErrorMessage } from '../services/axios'
 import { useNotificationStore } from './notifications'
 import { isElectron } from '@/utils/platform'
 
@@ -70,6 +71,16 @@ export const useAuthStore = defineStore('auth', {
             sessionVerified: false,
         }
     },
+    getters: {
+        isOwner: ({ user }) => {
+            const role = (user?.role || user?.worker?.role || '').toLowerCase()
+            return !!(user?.is_owner || user?.is_superuser || role === 'owner' || role === 'superadmin')
+        },
+        isOwnerOrManager() {
+            const role = (this.user?.role || this.user?.worker?.role || '').toLowerCase()
+            return this.isOwner || role === 'manager'
+        }
+    },
     actions: {
         async login(credentials) {
             try {
@@ -115,13 +126,13 @@ export const useAuthStore = defineStore('auth', {
                     // Server responded with an error (4xx, 5xx)
                     const status = error.response.status
                     if (status === 401 || status === 403) {
-                        errorMsg = 'Login yoki parol noto\'g\'ri.'
+                        errorMsg = error.response.data?.detail || 'Login yoki parol noto\'g\'ri.'
                     } else if (status === 429) {
                         errorMsg = 'So\'rovlar soni limitdan oshdi. Biroz kuting va qayta urinib ko\'ring.'
                     } else if (status >= 500) {
                         errorMsg = 'Serverda xatolik yuz berdi. Texnik xizmat ko\'rsatilayotgan bo\'lishi mumkin.'
                     } else {
-                        errorMsg = error.response.data || 'Login xato.'
+                        errorMsg = getErrorMessage(error, 'Login xato.')
                     }
                 }
 

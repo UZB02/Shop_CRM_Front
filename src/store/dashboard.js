@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { dashboardAPI } from '@/services/api'
+import { toLocalDate } from '@/utils/date'
 
 export const useDashboardStore = defineStore('dashboard', {
     state: () => {
@@ -59,8 +60,8 @@ export const useDashboardStore = defineStore('dashboard', {
                 const params = Object.fromEntries(
                     Object.entries(this.filters).filter(([_, v]) => v !== null && v !== undefined)
                 )
-                if (params.date_from instanceof Date) params.date_from = params.date_from.toISOString().split('T')[0]
-                if (params.date_to instanceof Date) params.date_to = params.date_to.toISOString().split('T')[0]
+                if (params.date_from instanceof Date) params.date_from = toLocalDate(params.date_from)
+                if (params.date_to instanceof Date) params.date_to = toLocalDate(params.date_to)
 
                 // Main dashboard + monthly chart in parallel
                 const [dashRes, chartRes] = await Promise.all([

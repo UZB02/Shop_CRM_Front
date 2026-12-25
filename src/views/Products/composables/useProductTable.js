@@ -2,9 +2,12 @@ import { ref, watch } from 'vue'
 import api from '@/services/api'
 import { useSettingsStore } from '@/store/settings'
 import { useBarcodePrint } from '@/composables/useBarcodePrint'
+import { useToast } from 'primevue/usetoast'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 export function useProductTable(products) {
   const settingsStore = useSettingsStore()
+  const toast = useToast()
   const { printBarcode: doPrintBarcode } = useBarcodePrint()
   const imageErrors = ref({})
   
@@ -46,8 +49,9 @@ export function useProductTable(products) {
       }
       const res = await api.get(endpoint, { params, responseType: 'blob' })
       barcodeUrl.value = URL.createObjectURL(res.data)
-    } catch {
+    } catch (error) {
       barcodeError.value = true
+      toast.add({ severity: 'error', summary: 'Xatolik', detail: await getBlobErrorMessage(error, 'Shtrix-kod yuklanmadi'), life: 3000 })
     } finally {
       barcodeLoading.value = false
     }

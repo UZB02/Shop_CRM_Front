@@ -177,6 +177,7 @@ import Select from 'primevue/select'
 import InputNumber from 'primevue/inputnumber'
 import DatePicker from 'primevue/datepicker'
 import Textarea from 'primevue/textarea'
+import { toLocalDate } from '@/utils/date'
 
 const { t } = useI18n()
 const toast = useToast()
@@ -230,7 +231,7 @@ const handleSave = async () => {
       product: Number(productId),
       quantity: Number(form.quantity),
       reason: form.reason,
-      date: form.date instanceof Date ? form.date.toISOString().split('T')[0] : form.date,
+      date: form.date instanceof Date ? toLocalDate(form.date) : form.date,
       description: form.description
     }
 

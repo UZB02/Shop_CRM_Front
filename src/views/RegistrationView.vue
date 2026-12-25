@@ -171,6 +171,7 @@ const FieldGroup = defineComponent({
 })
 
 import { onMounted, onUnmounted } from 'vue'
+import { getPasswordError } from '@/utils/password'
 
 const handleGlobalClick = () => {
   // This is a simple way since FieldGroup is inline
@@ -202,8 +203,9 @@ const handleRegister = async () => {
     errorMessage.value = 'Parollar mos kelmayapti'
     return
   }
-  if (form.value.password.length < 6) {
-    errorMessage.value = 'Parol kamida 6 ta belgidan iborat bo\'lishi kerak'
+  const passwordError = getPasswordError(form.value.password)
+  if (passwordError) {
+    errorMessage.value = passwordError
     return
   }
 

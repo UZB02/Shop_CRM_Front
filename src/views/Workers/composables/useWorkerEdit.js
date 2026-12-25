@@ -6,6 +6,7 @@ import { workersAPI, branchesAPI } from '@/services/api'
 import { useNotificationStore } from '@/store/notifications'
 import { useAuthStore } from '@/store/auth'
 import { ROLE_PERMISSIONS, WORKER_ROLES, WORKER_STATUSES, PERMISSIONS_LIST } from './useWorkerForm'
+import { getPasswordError } from '@/utils/password'
 
 export function useWorkerEdit() {
   const router = useRouter()
@@ -132,6 +133,11 @@ export function useWorkerEdit() {
     if (!w.first_name?.trim() || !w.last_name?.trim() || !w.email?.trim() || !w.branch) return
     if (createLogin.value && (w.username?.trim().length ?? 0) < 5) {
       toast.add({ severity: 'error', summary: t('common.error'), detail: t('workers.messages.username_min_length'), life: 5000 })
+      return
+    }
+    const passwordError = w.password ? getPasswordError(w.password) : null
+    if (passwordError) {
+      toast.add({ severity: 'error', summary: t('common.error'), detail: passwordError, life: 5000 })
       return
     }
     saving.value = true

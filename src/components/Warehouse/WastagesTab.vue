@@ -236,6 +236,10 @@ import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
 import Dialog from 'primevue/dialog'
 import TablePagination from '@/components/TablePagination.vue'
+import { toLocalDate } from '@/utils/date'
+import { getBlobErrorMessage } from '@/utils/blobError'
+import { useToast } from 'primevue/usetoast'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
   locationId: [Number, String],
@@ -253,6 +257,9 @@ const dates = ref(null)
 const selectedItem = ref(null)
 const detailVisible = ref(false)
 
+const toast = useToast()
+const { t } = useI18n()
+
 const fetchWastages = async () => {
   loading.value = true
   try {
@@ -262,8 +269,8 @@ const fetchWastages = async () => {
     }
 
     if (dates.value && dates.value[0] && dates.value[1]) {
-      params.date_from = dates.value[0].toISOString().split('T')[0]
-      params.date_to = dates.value[1].toISOString().split('T')[0]
+      params.date_from = toLocalDate(dates.value[0])
+      params.date_to = toLocalDate(dates.value[1])
     }
 
     const res = await wastagesAPI.getAll(params)
@@ -284,8 +291,8 @@ const handleExport = async () => {
     }
 
     if (dates.value && dates.value[0] && dates.value[1]) {
-      params.date_from = dates.value[0].toISOString().split('T')[0]
-      params.date_to = dates.value[1].toISOString().split('T')[0]
+      params.date_from = toLocalDate(dates.value[0])
+      params.date_to = toLocalDate(dates.value[1])
     }
 
     const res = await wastagesAPI.export(params)
@@ -298,6 +305,7 @@ const handleExport = async () => {
     document.body.removeChild(link)
   } catch (err) {
     console.error('❌ Export error:', err)
+    toast.add({ severity: 'error', summary: t('common.error'), detail: await getBlobErrorMessage(err, t('reports.errors.export_failed')), life: 4000 })
   } finally {
     exporting.value = false
   }

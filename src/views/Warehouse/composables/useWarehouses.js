@@ -4,6 +4,9 @@ import { useAppConfirm as useConfirm } from '@/composables/useAppConfirm'
 import { useI18n } from 'vue-i18n'
 import { warehousesAPI, reportsAPI } from '@/services/api'
 import { useNotificationStore } from '@/store/notifications'
+import { toLocalDate } from '@/utils/date'
+import { getBlobErrorMessage } from '@/utils/blobError'
+import { getErrorMessage } from '@/services/axios'
 
 export function useWarehouses() {
     const toast = useToast()
@@ -120,7 +123,7 @@ export function useWarehouses() {
                     
                     loadWarehouses(currentPage.value)
                 } catch (error) {
-                    toast.add({ severity: 'error', summary: t('warehouse.messages.error'), detail: t('warehouse.messages.delete_error'), life: 5000 })
+                    toast.add({ severity: 'error', summary: t('warehouse.messages.error'), detail: getErrorMessage(error, t('warehouse.messages.delete_error')), life: 5000 })
                 }
             }
         })
@@ -156,7 +159,7 @@ export function useWarehouses() {
             const url = window.URL.createObjectURL(new Blob([res.data]))
             const link = document.createElement('a')
             link.href = url
-            link.setAttribute('download', `barcha_qoldiqlar_${new Date().toISOString().split('T')[0]}.xlsx`)
+            link.setAttribute('download', `barcha_qoldiqlar_${toLocalDate()}.xlsx`)
             document.body.appendChild(link)
             link.click()
             link.remove()
@@ -165,7 +168,7 @@ export function useWarehouses() {
             toast.add({ severity: 'success', summary: t('common.success'), detail: t('reports.export_success'), life: 3000 })
         } catch (error) {
             console.error('Export stocks error:', error)
-            toast.add({ severity: 'error', summary: t('common.error'), detail: t('reports.errors.export_failed'), life: 4000 })
+            toast.add({ severity: 'error', summary: t('common.error'), detail: await getBlobErrorMessage(error, t('reports.errors.export_failed')), life: 4000 })
         }
     }
 

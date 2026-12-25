@@ -101,6 +101,7 @@ import { useRoute, useRouter } from 'vue-router'
 import Password from 'primevue/password'
 import Button from 'primevue/button'
 import { authAPI } from '@/services/auth'
+import { getPasswordError } from '@/utils/password'
 
 const route = useRoute()
 const router = useRouter()
@@ -126,8 +127,9 @@ const handleResetPassword = async () => {
     return
   }
 
-  if (password.value.length < 6) {
-    errorMessage.value = 'Parol kamida 6 ta belgidan iborat bo\'lishi kerak.'
+  const passwordError = getPasswordError(password.value)
+  if (passwordError) {
+    errorMessage.value = passwordError
     return
   }
 

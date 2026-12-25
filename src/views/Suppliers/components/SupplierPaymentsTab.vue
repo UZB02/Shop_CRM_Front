@@ -156,6 +156,7 @@ import DatePicker from 'primevue/datepicker'
 import InputNumber from 'primevue/inputnumber'
 import { useSettingsStore } from '@/store/settings'
 import { useI18n } from 'vue-i18n'
+import { toLocalDate } from '@/utils/date'
 
 const { t } = useI18n()
 
@@ -202,12 +203,8 @@ const loadData = async (page = 1) => {
     if (filters.value.payment_type) params.payment_type = filters.value.payment_type
     
     if (filters.value.dates && filters.value.dates[0] && filters.value.dates[1]) {
-      const d1 = new Date(filters.value.dates[0])
-      const d2 = new Date(filters.value.dates[1])
-      d1.setMinutes(d1.getMinutes() - d1.getTimezoneOffset())
-      d2.setMinutes(d2.getMinutes() - d2.getTimezoneOffset())
-      params.date_from = d1.toISOString().split('T')[0]
-      params.date_to = d2.toISOString().split('T')[0]
+      params.date_from = toLocalDate(filters.value.dates[0])
+      params.date_to = toLocalDate(filters.value.dates[1])
     }
 
     if (filters.value.min_amount) params.min_amount = filters.value.min_amount

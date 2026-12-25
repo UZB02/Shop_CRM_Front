@@ -1,11 +1,12 @@
 import { ref, computed, watch } from 'vue'
 import { useSettingsStore } from '@/store/settings'
+import { round2 } from '@/utils/money'
 
 export function useCheckout(props, emit) {
   const settingsStore = useSettingsStore()
   const paymentType = ref('cash')
   const discountAmount = ref(0)
-  const totalDiscountAmount = computed(() => discountAmount.value || 0)
+  const totalDiscountAmount = computed(() => round2(discountAmount.value))
   const cashAmount = ref(0)
   const cardAmount = ref(0)
   const debtCashAmount = ref(0)
@@ -18,7 +19,7 @@ export function useCheckout(props, emit) {
   watch(cashAmount, (newVal) => {
     if (isMixedUpdating.value || paymentType.value !== 'mixed') return
     isMixedUpdating.value = true
-    const other = paidAmount.value - newVal
+    const other = round2(paidAmount.value - newVal)
     cardAmount.value = other > 0 ? other : 0
     setTimeout(() => { isMixedUpdating.value = false }, 50)
   })
@@ -26,7 +27,7 @@ export function useCheckout(props, emit) {
   watch(cardAmount, (newVal) => {
     if (isMixedUpdating.value || paymentType.value !== 'mixed') return
     isMixedUpdating.value = true
-    const other = paidAmount.value - newVal
+    const other = round2(paidAmount.value - newVal)
     cashAmount.value = other > 0 ? other : 0
     setTimeout(() => { isMixedUpdating.value = false }, 50)
   })
@@ -82,25 +83,25 @@ export function useCheckout(props, emit) {
 
   // Haqiqiy to'lanadigan summa = asl narx - chegirma
   const paidAmount = computed(() => {
-    const paid = (props.total || 0) - totalDiscountAmount.value
+    const paid = round2((props.total || 0) - totalDiscountAmount.value)
     return paid > 0 ? paid : 0
   })
 
   // Har bir maydon paidAmount dan oshib ketdimi?
   const isCashOverflow  = computed(() => (cashAmount.value  || 0) > (paidAmount.value || 0))
   const isCardOverflow  = computed(() => (cardAmount.value  || 0) > (paidAmount.value || 0))
-  const isSumOverflow   = computed(() => (cashAmount.value + cardAmount.value) > (paidAmount.value || 0))
-  const isDebtOverflow  = computed(() => (debtCashAmount.value + debtCardAmount.value) > (paidAmount.value || 0))
+  const isSumOverflow   = computed(() => round2(cashAmount.value + cardAmount.value) > (paidAmount.value || 0))
+  const isDebtOverflow  = computed(() => round2(debtCashAmount.value + debtCardAmount.value) > (paidAmount.value || 0))
 
   // Aralash to'lov validatsiyasi
   const isMixedValid = computed(() => {
     return !isSumOverflow.value &&
-      Math.abs((cashAmount.value + cardAmount.value) - paidAmount.value) < 0.01
+      round2(cashAmount.value + cardAmount.value) === paidAmount.value
   })
 
   // Nasiya uchun: Qolgan qarz miqdori
   const remainingDebt = computed(() => {
-    const rem = paidAmount.value - (debtCashAmount.value + debtCardAmount.value)
+    const rem = round2(paidAmount.value - round2(debtCashAmount.value + debtCardAmount.value))
     return rem > 0 ? rem : 0
   })
 
@@ -148,7 +149,7 @@ export function useCheckout(props, emit) {
     }
     if (paymentType.value === 'debt') {
       if (!props.selectedCustomer) return false
-      return (debtCashAmount.value + debtCardAmount.value) <= paidAmount.value
+      return round2(debtCashAmount.value + debtCardAmount.value) <= paidAmount.value
     }
     if (paymentType.value === 'cash' || paymentType.value === 'card') {
       return totalDiscountAmount.value <= (props.total || 0)
@@ -171,9 +172,9 @@ export function useCheckout(props, emit) {
 
     let paid = paidAmount.value
     if (paymentType.value === 'mixed') {
-      paid = (cashAmount.value + cardAmount.value)
+      paid = round2(cashAmount.value + cardAmount.value)
     } else if (paymentType.value === 'debt') {
-      paid = (debtCashAmount.value + debtCardAmount.value)
+      paid = round2(debtCashAmount.value + debtCardAmount.value)
     }
 
     const data = {

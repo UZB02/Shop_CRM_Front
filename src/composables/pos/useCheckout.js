@@ -3,6 +3,7 @@ import { salesAPI } from '@/services/api'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/store/auth'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 export function useCheckout() {
     const toast = useToast()
@@ -141,7 +142,7 @@ export function useCheckout() {
             toast.add({
                 severity: 'error',
                 summary: 'Xatolik',
-                detail: "Chekni yuklab bo'lmadi",
+                detail: await getBlobErrorMessage(error, "Chekni yuklab bo'lmadi"),
                 life: 3000
             })
         }

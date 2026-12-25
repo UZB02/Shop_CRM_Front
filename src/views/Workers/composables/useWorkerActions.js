@@ -6,6 +6,7 @@ import { useAppConfirm as useConfirm } from '@/composables/useAppConfirm'
 import { useNotificationStore } from '@/store/notifications'
 import { useSettingsStore } from '@/store/settings'
 import { ROLE_PERMISSIONS } from './useWorkerForm'
+import { getPasswordError } from '@/utils/password'
 
 export function useWorkerActions(loadWorkersCallback) {
     const { t } = useI18n()
@@ -104,6 +105,12 @@ export function useWorkerActions(loadWorkersCallback) {
                 detail: t('workers.messages.username_min_length'),
                 life: 5000
             })
+            return
+        }
+
+        const passwordError = worker.value.password ? getPasswordError(worker.value.password) : null
+        if (passwordError) {
+            toast.add({ severity: 'error', summary: t('common.error'), detail: passwordError, life: 5000 })
             return
         }
 

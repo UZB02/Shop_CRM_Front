@@ -129,6 +129,15 @@
                   <i class="pi pi-pencil text-[12px]"></i>
                 </button>
                 <button
+                  v-if="mode === 'archive'"
+                  @click="emit('restore', data)"
+                  :title="$t('customers.restore')"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-sky-500 hover:bg-sky-50 dark:hover:bg-sky-500/10 transition-all border border-transparent hover:border-sky-100 dark:hover:border-sky-500/20"
+                >
+                  <i class="pi pi-replay text-[12px]"></i>
+                </button>
+                <button
+                  v-else
                   @click="emit('delete', data)"
                   class="w-8 h-8 rounded-lg flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-all border border-transparent hover:border-rose-100 dark:hover:border-rose-500/20"
                 >
@@ -189,7 +198,7 @@ const props = defineProps({
   mode: { type: String, default: 'no_debt' }
 })
 
-const emit = defineEmits(['edit', 'delete', 'view-history', 'update:page', 'page-change'])
+const emit = defineEmits(['edit', 'delete', 'restore', 'view-history', 'update:page', 'page-change'])
 
 const currentPage = computed({
   get: () => props.page,

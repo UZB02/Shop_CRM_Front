@@ -20,6 +20,8 @@
     "max": "Maksimal qiymat: {max}"
   },
   "common": {
+    "maintenance_title": "Texnik ishlar",
+    "maintenance_message": "Tizimda texnik ishlar olib borilmoqda. Keyinroq urinib ko'ring.",
     "yes": "Ha",
     "no": "Yo'q",
     "all": "Barchasi",
@@ -733,6 +735,8 @@
     }
   },
   "password_change": {
+    "min_length": "Parol kamida 8 belgidan iborat bo'lishi kerak.",
+    "digits_only": "Parol faqat raqamlardan iborat bo'lmasligi kerak.",
     "title": "Parolni yangilash",
     "subtitle": "Xavfsizlik sozlamalari",
     "current_password": "Joriy parol",
@@ -1386,6 +1390,8 @@
     }
   },
   "customers": {
+    "tab_archive": "Arxiv",
+    "restore": "Tiklash",
     "title": "Mijozlar",
     "management_title": "Mijozlar boshqaruvi",
     "management_subtitle": "Sizning mijozlar bazangiz va qarzdorliklar nazorati",
@@ -1456,6 +1462,7 @@
       "delete_error": "Guruhni o'chirishda xatolik"
     },
     "details": {
+      "payment_branch": "To'lov qabul qilinadigan filial",
       "title": "Mijoz tafsilotlari",
       "subtitle": "Mijoz haqida batafsil ma'lumotlar",
       "phone": "Telefon",
@@ -1505,6 +1512,8 @@
       "return_success": "Qaytarish muvaffaqiyatli bajarildi"
     },
     "messages": {
+      "restored": "Mijoz arxivdan tiklandi",
+      "phone_archive_hint": "Arxivni tekshiring: mijozni tiklash mumkin.",
       "updated": "Mijoz ma'lumotlari yangilandi",
       "added": "Yangi mijoz qo'shildi",
       "deleted": "Mijoz muvaffaqiyatli o'chirildi",

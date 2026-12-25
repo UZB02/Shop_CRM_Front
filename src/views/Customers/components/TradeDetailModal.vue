@@ -284,6 +284,7 @@ import { useTradeUtils } from '@/views/Customers/composables/useTradeUtils'
 import { useSettingsStore } from '@/store/settings'
 import { salesAPI } from '@/services/api'
 import { isElectron } from '@/utils/platform'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 const props = defineProps({
   visible: Boolean,
@@ -416,7 +417,7 @@ const printReceipt = async () => {
     setTimeout(() => URL.revokeObjectURL(fileURL), 5000)
   } catch (error) {
     console.error('Error printing receipt:', error)
-    toast.add({ severity: 'error', summary: 'Xatolik', detail: 'Chekni yuklab bo\'lmadi', life: 3000 })
+    toast.add({ severity: 'error', summary: 'Xatolik', detail: await getBlobErrorMessage(error, 'Chekni yuklab bo\'lmadi'), life: 3000 })
   } finally {
     isPrinting.value = false
   }

@@ -4,6 +4,8 @@ import { useAppConfirm as useConfirm } from '@/composables/useAppConfirm'
 import { productsAPI, reportsAPI } from '@/services/api'
 import { getErrorMessage } from '@/services/axios'
 import { useNotificationStore } from '@/store/notifications'
+import { toLocalDate } from '@/utils/date'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 export function useProducts() {
     const toast = useToast()
@@ -139,7 +141,7 @@ export function useProducts() {
             const url = window.URL.createObjectURL(new Blob([res.data]))
             const link = document.createElement('a')
             link.href = url
-            link.setAttribute('download', `qoldiqlar_${new Date().toISOString().split('T')[0]}.xlsx`)
+            link.setAttribute('download', `qoldiqlar_${toLocalDate()}.xlsx`)
             document.body.appendChild(link)
             link.click()
             link.remove()
@@ -148,7 +150,7 @@ export function useProducts() {
             toast.add({ severity: 'success', summary: 'Muvaffaqiyatli', detail: 'Fayl yuklab olindi', life: 3000 })
         } catch (error) {
             console.error('Stock Export error:', error)
-            toast.add({ severity: 'error', summary: 'Xatolik', detail: 'Eksportda xatolik yuz berdi', life: 4000 })
+            toast.add({ severity: 'error', summary: 'Xatolik', detail: await getBlobErrorMessage(error, 'Eksportda xatolik yuz berdi'), life: 4000 })
         }
     }
 

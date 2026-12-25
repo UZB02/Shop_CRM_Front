@@ -105,6 +105,7 @@ import Button from 'primevue/button'
 import { authAPI } from '@/services/api'
 import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
+import { getPasswordError } from '@/utils/password'
 
 const { t } = useI18n()
 
@@ -140,6 +141,12 @@ const handleSubmit = async () => {
   submitted.value = true
   
   if (!form.current_password || !form.password || !form.password2 || form.password !== form.password2) {
+    return
+  }
+
+  const passwordError = getPasswordError(form.password)
+  if (passwordError) {
+    toast.add({ severity: 'error', summary: t('common.error'), detail: passwordError, life: 5000 })
     return
   }
 

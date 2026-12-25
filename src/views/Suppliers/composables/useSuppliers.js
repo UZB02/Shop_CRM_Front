@@ -3,6 +3,7 @@ import { useToast } from 'primevue/usetoast'
 import { useI18n } from 'vue-i18n'
 import { useConfirmStore } from '@/store/confirm'
 import { suppliersAPI, supplierPaymentsAPI } from '@/services/api'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 export function useSuppliers() {
     const toast = useToast()
@@ -236,8 +237,8 @@ export function useSuppliers() {
             a.download = `suppliers.${ext}`
             a.click()
             URL.revokeObjectURL(url)
-        } catch {
-            toast.add({ severity: 'error', summary: t('common.error'), detail: t('common.error_message'), life: 3000 })
+        } catch (error) {
+            toast.add({ severity: 'error', summary: t('common.error'), detail: await getBlobErrorMessage(error, t('common.error_message')), life: 3000 })
         }
     }
 

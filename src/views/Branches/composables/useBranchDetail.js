@@ -3,6 +3,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { branchesAPI, reportsAPI } from '@/services/api'
 import { useToast } from 'primevue/usetoast'
+import { toLocalDate } from '@/utils/date'
+import { getBlobErrorMessage } from '@/utils/blobError'
 
 export function useBranchDetail() {
     const route = useRoute()
@@ -133,7 +135,7 @@ export function useBranchDetail() {
             const url = window.URL.createObjectURL(new Blob([res.data]))
             const link = document.createElement('a')
             link.href = url
-            link.setAttribute('download', `qoldiqlar_${branch.value.name}_${new Date().toISOString().split('T')[0]}.xlsx`)
+            link.setAttribute('download', `qoldiqlar_${branch.value.name}_${toLocalDate()}.xlsx`)
             document.body.appendChild(link)
             link.click()
             link.remove()
@@ -142,7 +144,7 @@ export function useBranchDetail() {
             toast.add({ severity: 'success', summary: t('common.success'), detail: t('reports.export_success'), life: 3000 })
         } catch (error) {
             console.error('Export stocks error:', error)
-            toast.add({ severity: 'error', summary: t('common.error'), detail: t('reports.errors.export_failed'), life: 4000 })
+            toast.add({ severity: 'error', summary: t('common.error'), detail: await getBlobErrorMessage(error, t('reports.errors.export_failed')), life: 4000 })
         }
     }
 
